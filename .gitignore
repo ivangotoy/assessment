@@ -33,3 +33,5 @@ override.tf.json
 .terraformrc
 terraform.rc
 
+# Partial backend configuration (state bucket and lock table)
+backend.hcl
