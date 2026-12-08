@@ -20,6 +20,14 @@ Used for educational and assessment purposes only, no liability taken or given.
 
 8. SElinux - enforcing
 
+Usage:
+
+- copy backend.hcl.example to backend.hcl and hardened-server/terraform.tfvars.example to terraform.tfvars, fill in your own values (both files are gitignored)
+- terraform init -backend-config=backend.hcl
+- the instance gets no public IP by default: its subnet needs a NAT gateway or VPC endpoints (ssm, ssmmessages, ec2messages, S3) for SSM and package updates, or set associate_public_ip = true
+- set acm_certificate_arn to serve HTTPS; HTTP then redirects to HTTPS
+- tests/security-check.sh runs static checks (needs trivy)
+
 TODO:
 
 - custom AMI / dockerize - musl based for even less attack vectors

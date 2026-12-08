@@ -45,7 +45,8 @@ esac
 
 # 4. trivy misconfig: only the accepted findings may remain.
 #    AWS-0053 internet-facing ALB (by design), AWS-0054 plain HTTP listener while no certificate is set,
-#    AWS-0104 once: instance egress tcp/443 to the internet for SSM and package repositories.
+#    AWS-0104 once: instance egress tcp/443 to the internet for SSM and package repositories,
+#    AWS-0123 no MFA condition on the session group (owner decision, see the repo handoff).
 if ! command -v trivy >/dev/null; then
   ko 'trivy not installed: misconfig check did not run'
 else
@@ -58,7 +59,7 @@ for r in d.get("Results") or []:
         if m.get("Status")=="FAIL":
             ids.append(m.get("ID") or m.get("AVDID"))
 print(" ".join(sorted(ids)))')
-  want='AWS-0053 AWS-0054 AWS-0104'
+  want='AWS-0053 AWS-0054 AWS-0104 AWS-0123'
   [ "$got" = "$want" ] && ok "trivy misconfig only accepted ids ($got)" \
     || ko "trivy misconfig ids: got [$got] want [$want]"
 fi
