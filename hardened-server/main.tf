@@ -23,9 +23,10 @@ resource "aws_iam_role" "ssm_role" {
   })
 }
 
+# The instance only needs the SSM agent permissions, not the human-user session policy.
 resource "aws_iam_role_policy_attachment" "ssm_role_policy_attachment" {
   role       = aws_iam_role.ssm_role.name
-  policy_arn = "arn:aws:iam::${var.aws_account_id}:policy/SSMSessionManagerPolicy"
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
 resource "aws_iam_instance_profile" "ssm_instance_profile" {
