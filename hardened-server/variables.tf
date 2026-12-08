@@ -8,3 +8,30 @@ variable "aws_account_id" {
   description = "The AWS Account ID"
   type        = string
 }
+
+variable "vpc_id" {
+  description = "VPC that holds the ALB, the instance and their security groups"
+  type        = string
+}
+
+variable "alb_subnet_ids" {
+  description = "Subnets of the internet-facing ALB (at least two availability zones)"
+  type        = list(string)
+}
+
+variable "instance_subnet_id" {
+  description = "Subnet of the instance; without a public IP it needs a NAT gateway or VPC endpoints (ssm, ssmmessages, ec2messages, S3) for SSM and package updates"
+  type        = string
+}
+
+variable "associate_public_ip" {
+  description = "Give the instance a public IP (only for subnets without NAT or VPC endpoints)"
+  type        = bool
+  default     = false
+}
+
+variable "acm_certificate_arn" {
+  description = "ACM certificate for an HTTPS listener; when set, HTTP redirects to HTTPS"
+  type        = string
+  default     = null
+}

@@ -36,11 +36,20 @@ resource "aws_iam_instance_profile" "ssm_instance_profile" {
 resource "aws_instance" "assessment_instance" {
   ami                         = data.aws_ami.latest_amazon_linux.id
   instance_type               = "t2.micro"
-  subnet_id                   = "subnet-0305d567c5d72e99b"
-  key_name                    = "AssesmentKey"
-  security_groups             = [aws_security_group.instance_sg.id]
-  associate_public_ip_address = true
+  subnet_id                   = var.instance_subnet_id
+  vpc_security_group_ids      = [aws_security_group.instance_sg.id]
+  associate_public_ip_address = var.associate_public_ip
   iam_instance_profile        = aws_iam_instance_profile.ssm_instance_profile.name
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
+
+  root_block_device {
+    encrypted = true
+  }
 
   user_data = file("userdata.sh")
 
@@ -53,39 +62,57 @@ resource "aws_instance" "assessment_instance" {
 resource "aws_security_group" "alb_sg" {
   name        = "assessment_alb_sg"
   description = "Security group for ALB"
-  vpc_id      = "vpc-0a17825ff0ea85766"
+  vpc_id      = var.vpc_id
+}
 
-  ingress {
-    from_port   = 80
-    to_port     = 80
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+resource "aws_vpc_security_group_ingress_rule" "alb_http_in" {
+  security_group_id = aws_security_group.alb_sg.id
+  description       = "HTTP from the internet"
+  ip_protocol       = "tcp"
+  from_port         = 80
+  to_port           = 80
+  cidr_ipv4         = "0.0.0.0/0"
+}
 
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+resource "aws_vpc_security_group_ingress_rule" "alb_https_in" {
+  count             = var.acm_certificate_arn == null ? 0 : 1
+  security_group_id = aws_security_group.alb_sg.id
+  description       = "HTTPS from the internet"
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  cidr_ipv4         = "0.0.0.0/0"
+}
+
+resource "aws_vpc_security_group_egress_rule" "alb_to_instance" {
+  security_group_id            = aws_security_group.alb_sg.id
+  description                  = "HTTP to the instance only"
+  ip_protocol                  = "tcp"
+  from_port                    = 80
+  to_port                      = 80
+  referenced_security_group_id = aws_security_group.instance_sg.id
 }
 
 resource "aws_security_group" "instance_sg" {
   name        = "assessment_instance_sg"
   description = "Security group for EC2 instance"
-  vpc_id      = "vpc-0a17825ff0ea85766"
+  vpc_id      = var.vpc_id
+}
 
-  ingress {
-    from_port       = 80
-    to_port         = 80
-    protocol        = "tcp"
-    security_groups = [aws_security_group.alb_sg.id]
-  }
+resource "aws_vpc_security_group_ingress_rule" "instance_from_alb" {
+  security_group_id            = aws_security_group.instance_sg.id
+  description                  = "HTTP from the ALB only"
+  ip_protocol                  = "tcp"
+  from_port                    = 80
+  to_port                      = 80
+  referenced_security_group_id = aws_security_group.alb_sg.id
+}
 
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+resource "aws_vpc_security_group_egress_rule" "instance_https_out" {
+  security_group_id = aws_security_group.instance_sg.id
+  description       = "HTTPS to SSM endpoints and package repositories"
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  cidr_ipv4         = "0.0.0.0/0"
 }
