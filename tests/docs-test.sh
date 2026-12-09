@@ -41,7 +41,9 @@ for title, names in (("Inputs", variables), ("Outputs", outputs)):
 ex = open(os.path.join(hs, "terraform.tfvars.example")).read()
 used = set(re.findall(r"^#?\s*([a-z_][a-z0-9_]*)\s*=", ex, re.M))
 check(used <= variables, "terraform.tfvars.example names only declared variables (unknown %s)" % sorted(used - variables))
-req = {v for v in variables if not re.search(r'^variable "%s" \{[^}]*?\bdefault\b' % v, tf, re.M)}
+# A variable is optional when its block has a default = attribute (not the word in a description).
+blocks = dict(re.findall(r'^variable "([^"]+)" \{\n(.*?)^\}', tf, re.M | re.S))
+req = {v for v in variables if not re.search(r'^\s*default\s*=', blocks.get(v, ""), re.M)}
 check(req <= used, "terraform.tfvars.example sets every required variable (missing %s)" % sorted(req - used))
 sys.exit(1 if fail else 0)
 PY

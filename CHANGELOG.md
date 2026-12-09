@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tests: `docs-test.sh` counts a variable as optional only for a `default =` attribute, not the word in a description.
 - Tests: `security-check.sh` reads the whole StartSession resource list, so `"*"` on any line fails it.
 - Tests: `tf-test.sh` fails when any `terraform test` run block fails, also one without a check in `tf_checks.py`.
 - New variable `session_users` (default `["ivan1", "assessment"]`) and output `session_users`; the users moved to `aws_iam_user.session[...]` with `moved` blocks, so existing users are kept, not recreated. Outputs `ivan1_user` and `assessment_user` stay (null when the user is not in the list).
