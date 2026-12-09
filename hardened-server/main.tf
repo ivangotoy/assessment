@@ -49,7 +49,7 @@ resource "aws_instance" "assessment_instance" {
     encrypted = true
   }
 
-  user_data = file("userdata.sh")
+  user_data = file("${path.module}/userdata.sh")
 
   tags = {
     Name   = "Hardened-prod-instance",

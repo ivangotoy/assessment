@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run every check of this repo: terraform fmt, init -backend=false + validate (root and hardened-server),
 # bash -n + shellcheck, offline terraform tests, the terraform version guard, static security checks,
-# then every other tests/*-test.sh (docs, userdata, harness). tests/check-test.sh checks this script.
+# then every other tests/*-test.sh (docs, userdata, module, harness). tests/check-test.sh checks this script.
 # Usage: tests/check.sh [repo dir]
 #   Terraform: TERRAFORM=<binary>, else terraform on PATH, else docker image TF_IMAGE
 #   (default hashicorp/terraform:1.17.1). No AWS credentials are used; nothing is planned or applied

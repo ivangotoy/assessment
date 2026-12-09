@@ -75,6 +75,7 @@ The root module does not call `hardened-server/` yet; until it does, `terraform 
 - `tests/tf-test.sh`: `terraform test` with a mocked AWS provider (`hardened-server/tftests/*.tftest.hcl`), then `tests/tf_checks.py` checks the plans and states (needs Terraform >= 1.11 or docker)
 - `tests/versions-test.sh`: Terraform 1.6 must refuse the module and Terraform 1.7 must init and validate it (needs docker)
 - `tests/userdata-test.sh`: runs `userdata.sh` in a throwaway container with stubbed package and service commands (needs docker)
+- `tests/module-test.sh`: another configuration can call `hardened-server/` as a module (init and validate)
 - `tests/harness-test.sh`: the test scripts fail on trees that break what they guard
 - `tests/docs-test.sh`: the Inputs and Outputs tables and `terraform.tfvars.example` match the module
 - `bash -n` and `shellcheck` on the scripts
