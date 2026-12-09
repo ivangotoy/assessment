@@ -3,43 +3,78 @@
 
 # assessment
 
-Used for educational and assessment purposes only, no liability taken or given.
+Terraform for a hardened single web server on AWS. Used for educational and assessment purposes only, no liability taken or given.
 
+## What it builds
 
-1. SSHD - disabled
+`hardened-server/` holds the module:
 
-3. Application LB - deployed
+- one EC2 instance (Amazon Linux) with an encrypted root disk, IMDSv2 only and no public IP by default; nginx serves the site
+- an internet-facing Application Load Balancer in front of it; plain HTTP forwards to the instance, or redirects to HTTPS when `acm_certificate_arn` is set (TLS 1.2/1.3 policy)
+- AWS WAF v2 on the ALB with the AWS managed common rule set
+- security groups: the ALB takes HTTP/HTTPS from the internet and talks only to the instance on port 80; the instance takes port 80 only from the ALB and sends only HTTPS out
+- shell access only through SSM Session Manager: the instance role has `AmazonSSMManagedInstanceCore`; the IAM users `ivan1` and `assessment` are in the group `ssm-session-users`, which may start sessions on this instance only
+- no SSH: no key pair, and the first boot removes the SSH server
 
-4. Latest kernel - deployed
+`hardened-server/userdata.sh` runs once on the first boot: updates all packages, installs nginx, ansible, git, aide and cronie, sets SELinux to enforcing, sets the DEFAULT crypto policy, enables nginx, removes openssh-server and reboots.
 
-5. AWS WAF v2 - deployed on ALB
+`backend.tf` (repository root) configures the S3 state backend with encryption; the bucket and lock table come from `backend.hcl`.
 
-6. AWS SSM - operational
+## Requirements
 
-7. AIDE - deployed
+- Terraform >= 1.7 and the AWS provider ~> 5.38 (`hardened-server/versions.tf`; the lock files pin 5.38.0)
+- an AWS account, a VPC with at least two subnets in different availability zones for the ALB, and a subnet for the instance
+- a private instance subnet needs a NAT gateway or VPC endpoints (ssm, ssmmessages, ec2messages, S3) for SSM and package updates; else set `associate_public_ip = true`
 
-8. SElinux - enforcing
+## Usage
 
-Usage:
+1. Copy `backend.hcl.example` to `backend.hcl` and `hardened-server/terraform.tfvars.example` to `hardened-server/terraform.tfvars`, and fill in your own values (both files are gitignored).
+2. `terraform init -backend-config=backend.hcl`, then plan and apply.
+3. Open the site at `http://<alb_dns_name>/` (`https://` with a certificate) and get a shell with the command in the `ssm_start_session` output.
 
-- copy backend.hcl.example to backend.hcl and hardened-server/terraform.tfvars.example to terraform.tfvars, fill in your own values (both files are gitignored)
-- terraform init -backend-config=backend.hcl
-- the instance gets no public IP by default: its subnet needs a NAT gateway or VPC endpoints (ssm, ssmmessages, ec2messages, S3) for SSM and package updates, or set associate_public_ip = true
-- set acm_certificate_arn to serve HTTPS; HTTP then redirects to HTTPS
-- tests/security-check.sh runs static checks (needs trivy)
+The root module does not call `hardened-server/` yet; until it does, `terraform init`, `plan` and `apply` inside `hardened-server/` keep local state.
 
-TODO:
+## Inputs
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `aws_account_id` | string | required | AWS account id, used in the session policy ARNs |
+| `vpc_id` | string | required | VPC of the ALB, the instance and their security groups |
+| `alb_subnet_ids` | list(string) | required | subnets of the ALB, at least two availability zones |
+| `instance_subnet_id` | string | required | subnet of the instance |
+| `aws_region` | string | `"us-east-1"` | region used in the session policy ARNs |
+| `associate_public_ip` | bool | `false` | give the instance a public IP (only for subnets without NAT or VPC endpoints) |
+| `acm_certificate_arn` | string | `null` | ACM certificate for an HTTPS listener; when set, HTTP redirects to HTTPS |
+
+## Outputs
+
+| Name | Description |
+|---|---|
+| `alb_dns_name` | DNS name of the ALB |
+| `instance_id` | ID of the instance |
+| `ssm_start_session` | `aws ssm start-session` command for a shell on the instance |
+| `ivan1_user` | name of the IAM user ivan1 |
+| `assessment_user` | name of the IAM user assessment |
+
+## Checks
+
+`tests/check.sh` runs every check with one command and never uses AWS credentials:
+
+- `terraform fmt -check`, `init -backend=false` and `validate` in the root and in `hardened-server/`
+- `tests/tf-test.sh`: `terraform test` with a mocked AWS provider (`hardened-server/tests/*.tftest.hcl`), then `tests/tf_checks.py` checks the plans and states (needs Terraform >= 1.9 or docker)
+- `tests/versions-test.sh`: Terraform 1.6 must refuse the module (needs docker)
+- `tests/docs-test.sh`: the Inputs and Outputs tables and `terraform.tfvars.example` match the module
+- `bash -n` and `shellcheck` on the scripts
+- `tests/security-check.sh`: static security checks, including `trivy config` with only the accepted findings
+
+It uses `terraform` from `PATH` (or `TERRAFORM=<binary>`), else docker with `hashicorp/terraform:1.17.1` (`TF_IMAGE`). Needs python3, shellcheck and trivy.
+
+## TODO
 
 - custom AMI / dockerize - musl based for even less attack vectors
-
 - aws shield
-
 - aws guardduty
-
 - aws inspector
-
 - cloudwatch alarms and cloudtrail
-
 - sns on events
-
 - crowdsec https://www.crowdsec.net/blog/protect-your-applications-with-aws-waf-and-crowdsec
