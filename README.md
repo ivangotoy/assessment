@@ -17,7 +17,7 @@ Terraform for a hardened single web server on AWS. Used for educational and asse
 - no SSH: no key pair, and the first boot removes the SSH server
 - optional alerts (`alert_email`): an SNS topic, encrypted with its own KMS key that CloudWatch may use, mails when the ALB target is unhealthy or the instance fails an EC2 status check
 
-`hardened-server/userdata.sh` runs once on the first boot: updates all packages, installs nginx, ansible, git, aide and cronie, sets SELinux to enforcing, sets the DEFAULT crypto policy, enables nginx, removes openssh-server, creates the AIDE baseline, installs a daily AIDE check (`/etc/cron.daily/aide-check`, results in `/var/log/aide-check.log`) and reboots. Its output goes to `/var/log/userdata.log`. A changed `userdata.sh` updates the instance attribute in place but does not run again on an existing instance; it applies to new instances only.
+`hardened-server/userdata.sh` runs once on the first boot: updates all packages, installs nginx, ansible, git, aide and cronie, sets SELinux to enforcing, sets the DEFAULT crypto policy, enables nginx, removes openssh-server, creates the AIDE baseline, installs a daily AIDE check (`/etc/cron.daily/aide-check`, results in `/var/log/aide-check.log`) and reboots. Its output goes to `/var/log/userdata.log`. A changed `userdata.sh` makes the next apply stop and start the instance (AWS provider default), but the script does not run again there; it runs only on new instances.
 
 `backend.tf` (repository root) configures the S3 state backend with encryption; the bucket and lock table come from `backend.hcl`.
 
