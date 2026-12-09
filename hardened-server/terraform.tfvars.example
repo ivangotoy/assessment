@@ -10,3 +10,4 @@ instance_subnet_id = "subnet-0123456789abcdef0"
 # create_vpc_endpoints     = true                       # SSM + S3 endpoints, no internet egress from the instance
 # instance_route_table_ids = ["rtb-0123456789abcdef0"]  # route tables of the instance subnet (S3 gateway endpoint)
 # waf_log_retention_days = 30   # WAF request log in CloudWatch Logs
+# alert_email = "ops@example.com"   # SNS mail on unhealthy target or failed status check

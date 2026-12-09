@@ -45,6 +45,16 @@ mock_provider "aws" {
       arn = "arn:aws:logs:us-east-1:123456789012:log-group:aws-waf-logs-assessment"
     }
   }
+  mock_resource "aws_kms_key" {
+    defaults = {
+      arn = "arn:aws:kms:us-east-1:123456789012:key/0123456789abcdef"
+    }
+  }
+  mock_resource "aws_sns_topic" {
+    defaults = {
+      arn = "arn:aws:sns:us-east-1:123456789012:assessment-alerts"
+    }
+  }
   mock_data "aws_region" {
     defaults = {
       name = "us-east-1"
@@ -133,4 +143,11 @@ run "waf_logging_invalid" {
     waf_log_retention_days = 2
   }
   expect_failures = [var.waf_log_retention_days]
+}
+
+run "alerts_on" {
+  command = apply
+  variables {
+    alert_email = "ops@example.com"
+  }
 }

@@ -105,7 +105,29 @@ CHECKS = [
               state_values("waf_logging_on", "aws_cloudwatch_log_group.waf[0]")["retention_in_days"],
               state_values("waf_logging_on", "aws_wafv2_web_acl_logging_configuration.waf[0]")["log_destination_configs"])
      == ("aws-waf-logs-assessment", 30, ["arn:aws:logs:us-east-1:123456789012:log-group:aws-waf-logs-assessment"])),
-    ("waf_logging_invalid", "a retention CloudWatch does not offer is refused", lambda: True),
+    ("waf_logging_invalid", "a retention CloudWatch does not offer is refused", lambda: True),    ("endpoints_off", "alerts are off by default",
+     lambda: not [a for a in planned_addresses("endpoints_off") if "aws_sns_" in a or "metric_alarm" in a]),
+    ("alerts_on", "alert_email subscribes the address to the alert topic, encrypted with the alerts key",
+     lambda: (state_values("alerts_on", "aws_sns_topic_subscription.alerts_email[0]")["protocol"],
+              state_values("alerts_on", "aws_sns_topic_subscription.alerts_email[0]")["endpoint"],
+              state_values("alerts_on", "aws_sns_topic.alerts[0]")["kms_master_key_id"])
+     == ("email", "ops@example.com", "arn:aws:kms:us-east-1:123456789012:key/0123456789abcdef")),
+    ("alerts_on", "the alerts key lets CloudWatch alarms of this account encrypt to the topic, rotation on",
+     lambda: (lambda k, p: k["enable_key_rotation"] is True and [
+         (st["Principal"], sorted(st["Action"]), st.get("Condition")) for st in p["Statement"] if st["Sid"] == "CloudWatchAlarms"]
+         == [({"Service": "cloudwatch.amazonaws.com"}, ["kms:Decrypt", "kms:GenerateDataKey*"],
+              {"StringEquals": {"aws:SourceAccount": "123456789012"}})])(
+         state_values("alerts_on", "aws_kms_key.alerts[0]"),
+         json.loads(state_values("alerts_on", "aws_kms_key.alerts[0]")["policy"]))),
+    ("alerts_on", "alarm on ALB unhealthy hosts of this target group notifies the topic",
+     lambda: (lambda a: (a["metric_name"], a["dimensions"], a["alarm_actions"]))(
+         state_values("alerts_on", "aws_cloudwatch_metric_alarm.alb_unhealthy_hosts[0]"))
+     == ("UnHealthyHostCount", {"LoadBalancer": "app/assessment-alb/0123456789abcdef", "TargetGroup": "targetgroup/assessment-tg/0123456789abcdef"},
+         ["arn:aws:sns:us-east-1:123456789012:assessment-alerts"])),
+    ("alerts_on", "alarm on the instance status check notifies the topic",
+     lambda: (lambda a: (a["metric_name"], a["dimensions"], a["alarm_actions"]))(
+         state_values("alerts_on", "aws_cloudwatch_metric_alarm.instance_status_check[0]"))
+     == ("StatusCheckFailed", {"InstanceId": MOCK_INSTANCE_ID}, ["arn:aws:sns:us-east-1:123456789012:assessment-alerts"])),
 ]
 
 

@@ -15,6 +15,7 @@ Terraform for a hardened single web server on AWS. Used for educational and asse
 - security groups: the ALB takes HTTP/HTTPS from the internet and talks only to the instance on port 80; the instance takes port 80 only from the ALB and sends only HTTPS out
 - shell access only through SSM Session Manager: the instance role has `AmazonSSMManagedInstanceCore`; the IAM users `ivan1` and `assessment` are in the group `ssm-session-users`, which may start sessions on this instance only
 - no SSH: no key pair, and the first boot removes the SSH server
+- optional alerts (`alert_email`): an SNS topic, encrypted with its own KMS key that CloudWatch may use, mails when the ALB target is unhealthy or the instance fails an EC2 status check
 
 `hardened-server/userdata.sh` runs once on the first boot: updates all packages, installs nginx, ansible, git, aide and cronie, sets SELinux to enforcing, sets the DEFAULT crypto policy, enables nginx, removes openssh-server, creates the AIDE baseline, installs a daily AIDE check (`/etc/cron.daily/aide-check`, results in `/var/log/aide-check.log`) and reboots. Its output goes to `/var/log/userdata.log`. A changed `userdata.sh` updates the instance attribute in place but does not run again on an existing instance; it applies to new instances only.
 
@@ -49,6 +50,7 @@ The root module does not call `hardened-server/` yet; until it does, `terraform 
 | `ami_ssm_parameter` | string | `"/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"` | public SSM parameter that holds the current image id |
 | `waf_rate_limit` | number | `2000` | WAF blocks a source IP above this many requests in 5 minutes; `0` turns the rule off (else 100 to 2000000000) |
 | `waf_log_retention_days` | number | `null` | log WAF requests to the CloudWatch log group `aws-waf-logs-assessment`, kept this many days (a CloudWatch Logs retention value); `null` turns logging off |
+| `alert_email` | string | `null` | mail address for alerts (SNS) when the ALB target is unhealthy or the instance fails a status check; `null` turns alerts off (AWS mails a confirmation link first) |
 | `instance_type` | string | `"t2.micro"` | EC2 instance type |
 | `create_vpc_endpoints` | bool | `false` | create VPC endpoints for SSM (ssm, ssmmessages, ec2messages) and S3; the instance then sends HTTPS only to them, not to the internet |
 | `instance_route_table_ids` | list(string) | `[]` | route tables of the instance subnet, for the S3 gateway endpoint (needed with `create_vpc_endpoints`) |
@@ -83,6 +85,5 @@ It uses `terraform` from `PATH` (or `TERRAFORM=<binary>`), else docker with `has
 - aws shield
 - aws guardduty
 - aws inspector
-- cloudwatch alarms and cloudtrail
-- sns on events
+- cloudtrail
 - crowdsec https://www.crowdsec.net/blog/protect-your-applications-with-aws-waf-and-crowdsec
