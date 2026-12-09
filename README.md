@@ -78,7 +78,7 @@ The root module does not call `hardened-server/` yet; until it does, `terraform 
 - `tests/harness-test.sh`: the test scripts fail on trees that break what they guard
 - `tests/docs-test.sh`: the Inputs and Outputs tables and `terraform.tfvars.example` match the module
 - `bash -n` and `shellcheck` on the scripts
-- `tests/security-check.sh`: static security checks, including `trivy config` with only the accepted findings
+- `tests/security-check.sh`: static security checks, including `trivy config` with only the accepted findings, with the defaults and with every opt-in on (AWS-0017: the WAF log group uses CloudWatch Logs encryption, not an own KMS key)
 
 It uses `terraform` from `PATH` (or `TERRAFORM=<binary>`), else docker with `hashicorp/terraform:1.17.1` (`TF_IMAGE`). Needs python3, shellcheck, trivy and docker (`versions-test.sh` and `userdata-test.sh` always run in containers).
 
