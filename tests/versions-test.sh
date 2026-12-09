@@ -6,7 +6,7 @@ set -u
 R=$(cd "${1:-$(dirname "$0")/..}" && pwd)
 OLD=${OLD_TF_IMAGE:-hashicorp/terraform:1.6.6}
 MIN=${MIN_TF_IMAGE:-hashicorp/terraform:1.7.5}
-command -v docker >/dev/null || { echo 'SKIP versions-test: docker not installed'; exit 0; }
+command -v docker >/dev/null || { echo 'FAIL versions-test: docker not installed'; exit 1; }
 W=$(mktemp -d) || exit 1
 trap 'rm -rf "$W"' EXIT
 cache=()

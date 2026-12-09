@@ -5,7 +5,7 @@
 set -u
 R=$(cd "${1:-$(dirname "$0")/..}" && pwd)
 IMG=${USERDATA_TEST_IMAGE:-ubuntu:24.04}
-command -v docker >/dev/null || { echo 'SKIP userdata-test: docker not installed'; exit 0; }
+command -v docker >/dev/null || { echo 'FAIL userdata-test: docker not installed'; exit 1; }
 out=$(timeout 300 docker run --rm -i --network none -v "$R/hardened-server/userdata.sh:/userdata.sh:ro" "$IMG" bash -s <<'IN' 2>&1
 set -u
 S=/stubs; L=/calls.log; mkdir -p $S /etc/selinux /etc/cron.daily /var/lib/aide

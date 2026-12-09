@@ -79,7 +79,7 @@ The root module does not call `hardened-server/` yet; until it does, `terraform 
 - `bash -n` and `shellcheck` on the scripts
 - `tests/security-check.sh`: static security checks, including `trivy config` with only the accepted findings
 
-It uses `terraform` from `PATH` (or `TERRAFORM=<binary>`), else docker with `hashicorp/terraform:1.17.1` (`TF_IMAGE`). Needs python3, shellcheck and trivy.
+It uses `terraform` from `PATH` (or `TERRAFORM=<binary>`), else docker with `hashicorp/terraform:1.17.1` (`TF_IMAGE`). Needs python3, shellcheck, trivy and docker (`versions-test.sh` and `userdata-test.sh` always run in containers).
 
 ## TODO
 

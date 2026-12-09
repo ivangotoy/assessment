@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tests: `versions-test.sh` and `userdata-test.sh` fail instead of skipping when docker is missing, so `check.sh` no longer reports all passed without them.
 - Tests: `docs-test.sh` counts a variable as optional only for a `default =` attribute, not the word in a description.
 - Tests: `security-check.sh` reads the whole StartSession resource list, so `"*"` on any line fails it.
 - Tests: `tf-test.sh` fails when any `terraform test` run block fails, also one without a check in `tf_checks.py`.
