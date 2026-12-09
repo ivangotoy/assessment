@@ -31,6 +31,31 @@ resource "aws_wafv2_web_acl" "nginx_waf" {
       sampled_requests_enabled   = true
     }
   }
+
+  # Blocks a source IP that sends more than waf_rate_limit requests in 5 minutes.
+  dynamic "rule" {
+    for_each = var.waf_rate_limit == 0 ? [] : [var.waf_rate_limit]
+    content {
+      name     = "rate-limit"
+      priority = 1
+      action {
+        block {}
+      }
+
+      statement {
+        rate_based_statement {
+          limit              = rule.value
+          aggregate_key_type = "IP"
+        }
+      }
+
+      visibility_config {
+        cloudwatch_metrics_enabled = true
+        metric_name                = "rateLimit"
+        sampled_requests_enabled   = true
+      }
+    }
+  }
 }
 
 resource "aws_wafv2_web_acl_association" "nginx_waf_association" {

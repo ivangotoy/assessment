@@ -74,7 +74,15 @@ CHECKS = [
      == "aws ssm start-session --target %s --region us-east-1" % MOCK_INSTANCE_ID),    ("ami_current", "instance image is the current image from the SSM parameter",
      lambda: after("ami_current", "aws_instance.assessment_instance")["ami"] == "ami-0aaaaaaaaaaaaaaa1"),
     ("ami_pinned", "ami_id pins the instance image",
-     lambda: after("ami_pinned", "aws_instance.assessment_instance")["ami"] == "ami-0bbbbbbbbbbbbbbb2"),
+     lambda: after("ami_pinned", "aws_instance.assessment_instance")["ami"] == "ami-0bbbbbbbbbbbbbbb2"),    ("waf_rate_default", "WAF blocks a source IP above 2000 requests in 5 minutes by default",
+     lambda: [(r["name"], r["action"][0]["block"] != [], r["statement"][0]["rate_based_statement"][0]["limit"],
+               r["statement"][0]["rate_based_statement"][0]["aggregate_key_type"])
+              for r in after("waf_rate_default", "aws_wafv2_web_acl.nginx_waf")["rule"] if r["name"] == "rate-limit"]
+     == [("rate-limit", True, 2000, "IP")]),
+    ("waf_rate_off", "waf_rate_limit = 0 removes the rate rule",
+     lambda: [r["name"] for r in after("waf_rate_off", "aws_wafv2_web_acl.nginx_waf")["rule"]]
+     == ["AWS-AWSManagedRulesCommonRuleSet"]),
+    ("waf_rate_invalid", "waf_rate_limit below 100 is refused", lambda: True),
 ]
 
 

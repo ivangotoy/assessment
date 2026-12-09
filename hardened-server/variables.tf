@@ -47,3 +47,14 @@ variable "ami_ssm_parameter" {
   type        = string
   default     = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
+
+variable "waf_rate_limit" {
+  description = "WAF blocks a source IP above this many requests in 5 minutes; 0 turns the rule off"
+  type        = number
+  default     = 2000
+
+  validation {
+    condition     = var.waf_rate_limit == 0 || (var.waf_rate_limit >= 100 && var.waf_rate_limit <= 2000000000)
+    error_message = "waf_rate_limit must be 0 (off) or 100 to 2000000000."
+  }
+}

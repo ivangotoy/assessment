@@ -63,3 +63,22 @@ run "ami_pinned" {
     ami_id = "ami-0bbbbbbbbbbbbbbb2"
   }
 }
+
+run "waf_rate_default" {
+  command = plan
+}
+
+run "waf_rate_off" {
+  command = plan
+  variables {
+    waf_rate_limit = 0
+  }
+}
+
+run "waf_rate_invalid" {
+  command = plan
+  variables {
+    waf_rate_limit = 5
+  }
+  expect_failures = [var.waf_rate_limit]
+}
