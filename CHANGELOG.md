@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tests: new `harness-test.sh` proves that `tf-test.sh`, `security-check.sh`, `docs-test.sh`, `check-test.sh` and the docker tests fail on trees that break what they guard.
 - Tests: `check-test.sh` also requires the fmt diff to name the badly formatted file.
 - Tests: `versions-test.sh` and `userdata-test.sh` fail instead of skipping when docker is missing, so `check.sh` no longer reports all passed without them.
 - Tests: `docs-test.sh` counts a variable as optional only for a `default =` attribute, not the word in a description.
