@@ -9,7 +9,7 @@ Terraform for a hardened single web server on AWS. Used for educational and asse
 
 `hardened-server/` holds the module:
 
-- one EC2 instance (Amazon Linux) with an encrypted root disk, IMDSv2 only and no public IP by default; nginx serves the site
+- one EC2 instance (the current Amazon Linux 2023 image from the AWS public SSM parameter, or the image pinned with `ami_id`) with an encrypted root disk, IMDSv2 only and no public IP by default; nginx serves the site
 - an internet-facing Application Load Balancer in front of it; plain HTTP forwards to the instance, or redirects to HTTPS when `acm_certificate_arn` is set (TLS 1.2/1.3 policy)
 - AWS WAF v2 on the ALB with the AWS managed common rule set
 - security groups: the ALB takes HTTP/HTTPS from the internet and talks only to the instance on port 80; the instance takes port 80 only from the ALB and sends only HTTPS out
@@ -45,6 +45,8 @@ The root module does not call `hardened-server/` yet; until it does, `terraform 
 | `aws_region` | string | `"us-east-1"` | region used in the session policy ARNs |
 | `associate_public_ip` | bool | `false` | give the instance a public IP (only for subnets without NAT or VPC endpoints) |
 | `acm_certificate_arn` | string | `null` | ACM certificate for an HTTPS listener; when set, HTTP redirects to HTTPS |
+| `ami_id` | string | `null` | pin the instance image; null takes the current image (a newer image replaces the instance on the next apply) |
+| `ami_ssm_parameter` | string | `"/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"` | public SSM parameter that holds the current image id |
 
 ## Outputs
 

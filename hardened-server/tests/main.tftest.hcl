@@ -30,6 +30,11 @@ mock_provider "aws" {
       arn = "arn:aws:ec2:us-east-1:123456789012:instance/i-0123456789abcdef0"
     }
   }
+  mock_data "aws_ssm_parameter" {
+    defaults = {
+      insecure_value = "ami-0aaaaaaaaaaaaaaa1"
+    }
+  }
   mock_data "aws_region" {
     defaults = {
       name = "us-east-1"
@@ -46,4 +51,15 @@ variables {
 
 run "outputs" {
   command = apply
+}
+
+run "ami_current" {
+  command = plan
+}
+
+run "ami_pinned" {
+  command = plan
+  variables {
+    ami_id = "ami-0bbbbbbbbbbbbbbb2"
+  }
 }

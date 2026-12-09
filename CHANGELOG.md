@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The instance image comes from the Amazon Linux 2023 public SSM parameter instead of a fixed image id; new variables `ami_id` (pin) and `ami_ssm_parameter`. Without `ami_id`, an apply after AWS publishes a newer image replaces the instance.
 - `hardened-server/versions.tf`: Terraform >= 1.7 and AWS provider ~> 5.38 are required.
 - New outputs `alb_dns_name`, `instance_id` and `ssm_start_session`.
 - `tests/check.sh` runs every check with one command; offline `terraform test` with a mocked AWS provider (`tests/tf-test.sh`).

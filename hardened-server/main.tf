@@ -1,9 +1,6 @@
-data "aws_ami" "latest_amazon_linux" {
-  owners = ["amazon"]
-  filter {
-    name   = "image-id"
-    values = ["ami-0440d3b780d96b29d"]
-  }
+# Current Amazon Linux 2023 image, published by AWS as a public SSM parameter (insecure_value is not secret).
+data "aws_ssm_parameter" "al2023_ami" {
+  name = var.ami_ssm_parameter
 }
 
 resource "aws_iam_role" "ssm_role" {
@@ -35,7 +32,7 @@ resource "aws_iam_instance_profile" "ssm_instance_profile" {
 }
 
 resource "aws_instance" "assessment_instance" {
-  ami                         = data.aws_ami.latest_amazon_linux.id
+  ami                         = coalesce(var.ami_id, data.aws_ssm_parameter.al2023_ami.insecure_value)
   instance_type               = "t2.micro"
   subnet_id                   = var.instance_subnet_id
   vpc_security_group_ids      = [aws_security_group.instance_sg.id]

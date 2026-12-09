@@ -71,7 +71,10 @@ CHECKS = [
      lambda: output("outputs", "instance_id") == MOCK_INSTANCE_ID),
     ("outputs", "output ssm_start_session is the ready session command",
      lambda: output("outputs", "ssm_start_session")
-     == "aws ssm start-session --target %s --region us-east-1" % MOCK_INSTANCE_ID),
+     == "aws ssm start-session --target %s --region us-east-1" % MOCK_INSTANCE_ID),    ("ami_current", "instance image is the current image from the SSM parameter",
+     lambda: after("ami_current", "aws_instance.assessment_instance")["ami"] == "ami-0aaaaaaaaaaaaaaa1"),
+    ("ami_pinned", "ami_id pins the instance image",
+     lambda: after("ami_pinned", "aws_instance.assessment_instance")["ami"] == "ami-0bbbbbbbbbbbbbbb2"),
 ]
 
 

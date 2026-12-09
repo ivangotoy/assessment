@@ -35,3 +35,15 @@ variable "acm_certificate_arn" {
   type        = string
   default     = null
 }
+
+variable "ami_id" {
+  description = "Pin the instance image; null takes the current image from ami_ssm_parameter (a newer image replaces the instance on the next apply)"
+  type        = string
+  default     = null
+}
+
+variable "ami_ssm_parameter" {
+  description = "Public SSM parameter that holds the current image id"
+  type        = string
+  default     = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+}
