@@ -16,7 +16,7 @@ Terraform for a hardened single web server on AWS. Used for educational and asse
 - shell access only through SSM Session Manager: the instance role has `AmazonSSMManagedInstanceCore`; the IAM users `ivan1` and `assessment` are in the group `ssm-session-users`, which may start sessions on this instance only
 - no SSH: no key pair, and the first boot removes the SSH server
 
-`hardened-server/userdata.sh` runs once on the first boot: updates all packages, installs nginx, ansible, git, aide and cronie, sets SELinux to enforcing, sets the DEFAULT crypto policy, enables nginx, removes openssh-server and reboots.
+`hardened-server/userdata.sh` runs once on the first boot: updates all packages, installs nginx, ansible, git, aide and cronie, sets SELinux to enforcing, sets the DEFAULT crypto policy, enables nginx, removes openssh-server, creates the AIDE baseline, installs a daily AIDE check (`/etc/cron.daily/aide-check`, results in `/var/log/aide-check.log`) and reboots. Its output goes to `/var/log/userdata.log`. A changed `userdata.sh` updates the instance attribute in place but does not run again on an existing instance; it applies to new instances only.
 
 `backend.tf` (repository root) configures the S3 state backend with encryption; the bucket and lock table come from `backend.hcl`.
 
@@ -67,6 +67,7 @@ The root module does not call `hardened-server/` yet; until it does, `terraform 
 - `terraform fmt -check`, `init -backend=false` and `validate` in the root and in `hardened-server/`
 - `tests/tf-test.sh`: `terraform test` with a mocked AWS provider (`hardened-server/tests/*.tftest.hcl`), then `tests/tf_checks.py` checks the plans and states (needs Terraform >= 1.9 or docker)
 - `tests/versions-test.sh`: Terraform 1.6 must refuse the module (needs docker)
+- `tests/userdata-test.sh`: runs `userdata.sh` in a throwaway container with stubbed package and service commands (needs docker)
 - `tests/docs-test.sh`: the Inputs and Outputs tables and `terraform.tfvars.example` match the module
 - `bash -n` and `shellcheck` on the scripts
 - `tests/security-check.sh`: static security checks, including `trivy config` with only the accepted findings

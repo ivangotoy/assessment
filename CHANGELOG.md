@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- userdata: AIDE now gets its baseline (`aide --init`) and a daily check through cron, crond is enabled, and the first-boot output is kept in `/var/log/userdata.log`. Applies to new instances.
 - New variable `instance_type` (default `t2.micro`, as before).
 - WAF rate rule: a source IP above `waf_rate_limit` requests in 5 minutes (default 2000, `0` = off) is blocked.
 - The instance image comes from the Amazon Linux 2023 public SSM parameter instead of a fixed image id; new variables `ami_id` (pin) and `ami_ssm_parameter`. Without `ami_id`, an apply after AWS publishes a newer image replaces the instance.
