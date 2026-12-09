@@ -1,0 +1,99 @@
+"""Assertions over `terraform test -json -verbose` output (run by tests/tf-test.sh).
+
+Every check names a run block of hardened-server/tests/*.tftest.hcl. It passes only when that run
+passed and the planned (command = plan) or applied (command = apply) values show the behaviour.
+"""
+import json
+import sys
+
+RUNS = {}
+
+
+def load(path):
+    with open(path) as f:
+        for line in f:
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            name = d.get("@testrun")
+            if not name:
+                continue
+            r = RUNS.setdefault(name, {"errors": []})
+            t = d.get("type")
+            if t == "test_run" and d["test_run"].get("progress") == "complete":
+                r["status"] = d["test_run"].get("status")
+            elif t == "test_plan":
+                r["plan"] = d["test_plan"]
+            elif t == "test_state":
+                r["state"] = d["test_state"]
+            elif t == "diagnostic" and d["diagnostic"].get("severity") == "error":
+                r["errors"].append(d["@message"] + ": " + d["diagnostic"].get("detail", ""))
+
+
+def change(run, address):
+    for rc in RUNS[run]["plan"]["resource_changes"]:
+        if rc["address"] == address:
+            return rc
+    raise KeyError(address)
+
+
+def after(run, address):
+    return change(run, address)["change"]["after"]
+
+
+def actions(run, address):
+    return change(run, address)["change"]["actions"]
+
+
+def planned_addresses(run):
+    return {rc["address"] for rc in RUNS[run]["plan"]["resource_changes"]}
+
+
+def output(run, name):
+    return RUNS[run]["state"]["outputs"][name]["value"]
+
+
+def state_values(run, address):
+    for res in RUNS[run]["state"]["root_module"].get("resources", []):
+        if res["address"] == address:
+            return res["values"]
+    raise KeyError(address)
+
+
+MOCK_INSTANCE_ID = "i-0123456789abcdef0"
+MOCK_ALB_DNS = "assessment-alb-123456789.us-east-1.elb.amazonaws.com"
+
+CHECKS = [
+    ("outputs", "output alb_dns_name is the ALB DNS name",
+     lambda: output("outputs", "alb_dns_name") == MOCK_ALB_DNS),
+    ("outputs", "output instance_id is the instance id",
+     lambda: output("outputs", "instance_id") == MOCK_INSTANCE_ID),
+    ("outputs", "output ssm_start_session is the ready session command",
+     lambda: output("outputs", "ssm_start_session")
+     == "aws ssm start-session --target %s --region us-east-1" % MOCK_INSTANCE_ID),
+]
+
+
+def main():
+    load(sys.argv[1])
+    failed = 0
+    for run, what, fn in CHECKS:
+        r = RUNS.get(run)
+        if r is None:
+            ok, why = False, "run block did not run"
+        elif r.get("status") != "pass":
+            ok, why = False, "run status %s %s" % (r.get("status"), " | ".join(r["errors"])[:400])
+        else:
+            try:
+                ok, why = bool(fn()), ""
+            except (KeyError, IndexError, TypeError) as e:
+                ok, why = False, "missing %s" % e
+        print("%s %s: %s%s" % ("PASS" if ok else "FAIL", run, what, (" (" + why + ")") if why else ""))
+        failed += not ok
+    print("tf-test: %d checks, %d failed" % (len(CHECKS), failed))
+    return 1 if failed or not CHECKS else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,49 @@
+# Offline tests: every AWS call is mocked (no credentials, nothing is created).
+# Run them with tests/tf-test.sh, which also asserts over the plans and states (tests/tf_checks.py).
+mock_provider "aws" {
+  mock_resource "aws_lb" {
+    defaults = {
+      arn        = "arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/assessment-alb/0123456789abcdef"
+      arn_suffix = "app/assessment-alb/0123456789abcdef"
+      dns_name   = "assessment-alb-123456789.us-east-1.elb.amazonaws.com"
+    }
+  }
+  mock_resource "aws_lb_target_group" {
+    defaults = {
+      arn        = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/assessment-tg/0123456789abcdef"
+      arn_suffix = "targetgroup/assessment-tg/0123456789abcdef"
+    }
+  }
+  mock_resource "aws_wafv2_web_acl" {
+    defaults = {
+      arn = "arn:aws:wafv2:us-east-1:123456789012:regional/webacl/nginx-waf-acl/00000000-0000-0000-0000-000000000000"
+    }
+  }
+  mock_resource "aws_iam_policy" {
+    defaults = {
+      arn = "arn:aws:iam::123456789012:policy/SSMSessionManagerPolicy"
+    }
+  }
+  mock_resource "aws_instance" {
+    defaults = {
+      id  = "i-0123456789abcdef0"
+      arn = "arn:aws:ec2:us-east-1:123456789012:instance/i-0123456789abcdef0"
+    }
+  }
+  mock_data "aws_region" {
+    defaults = {
+      name = "us-east-1"
+    }
+  }
+}
+
+variables {
+  aws_account_id     = "123456789012"
+  vpc_id             = "vpc-0123456789abcdef0"
+  alb_subnet_ids     = ["subnet-0123456789abcdef0", "subnet-0fedcba9876543210"]
+  instance_subnet_id = "subnet-0123456789abcdef0"
+}
+
+run "outputs" {
+  command = apply
+}
