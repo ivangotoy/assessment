@@ -13,7 +13,7 @@ Terraform for a hardened single web server on AWS. Used for educational and asse
 - an internet-facing Application Load Balancer in front of it; plain HTTP forwards to the instance, or redirects to HTTPS when `acm_certificate_arn` is set (TLS 1.2/1.3 policy)
 - AWS WAF v2 on the ALB with the AWS managed common rule set and a rate limit per source IP (`waf_rate_limit`); optional request logging to CloudWatch Logs (`waf_log_retention_days`)
 - security groups: the ALB takes HTTP/HTTPS from the internet and talks only to the instance on port 80; the instance takes port 80 only from the ALB and sends only HTTPS out
-- shell access only through SSM Session Manager: the instance role has `AmazonSSMManagedInstanceCore`; the IAM users `ivan1` and `assessment` are in the group `ssm-session-users`, which may start sessions on this instance only
+- shell access only through SSM Session Manager: the instance role has `AmazonSSMManagedInstanceCore`; the IAM users in `session_users` (default `ivan1` and `assessment`) are in the group `ssm-session-users`, which may start sessions on this instance only
 - no SSH: no key pair, and the first boot removes the SSH server
 - optional alerts (`alert_email`): an SNS topic, encrypted with its own KMS key that CloudWatch may use, mails when the ALB target is unhealthy or the instance fails an EC2 status check
 
@@ -51,6 +51,7 @@ The root module does not call `hardened-server/` yet; until it does, `terraform 
 | `waf_rate_limit` | number | `2000` | WAF blocks a source IP above this many requests in 5 minutes; `0` turns the rule off (else 100 to 2000000000) |
 | `waf_log_retention_days` | number | `null` | log WAF requests to the CloudWatch log group `aws-waf-logs-assessment`, kept this many days (a CloudWatch Logs retention value); `null` turns logging off |
 | `alert_email` | string | `null` | mail address for alerts (SNS) when the ALB target is unhealthy or the instance fails a status check; `null` turns alerts off (AWS mails a confirmation link first) |
+| `session_users` | list(string) | `["ivan1", "assessment"]` | IAM users created in the group `ssm-session-users`, which may open SSM sessions on the instance |
 | `instance_type` | string | `"t2.micro"` | EC2 instance type |
 | `create_vpc_endpoints` | bool | `false` | create VPC endpoints for SSM (ssm, ssmmessages, ec2messages) and S3; the instance then sends HTTPS only to them, not to the internet |
 | `instance_route_table_ids` | list(string) | `[]` | route tables of the instance subnet, for the S3 gateway endpoint (needed with `create_vpc_endpoints`) |
@@ -62,8 +63,9 @@ The root module does not call `hardened-server/` yet; until it does, `terraform 
 | `alb_dns_name` | DNS name of the ALB |
 | `instance_id` | ID of the instance |
 | `ssm_start_session` | `aws ssm start-session` command for a shell on the instance |
-| `ivan1_user` | name of the IAM user ivan1 |
-| `assessment_user` | name of the IAM user assessment |
+| `session_users` | IAM users that may open SSM sessions |
+| `ivan1_user` | name of the IAM user ivan1 (null when not in `session_users`) |
+| `assessment_user` | name of the IAM user assessment (null when not in `session_users`) |
 
 ## Checks
 

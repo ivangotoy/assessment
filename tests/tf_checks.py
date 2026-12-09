@@ -128,6 +128,18 @@ CHECKS = [
      lambda: (lambda a: (a["metric_name"], a["dimensions"], a["alarm_actions"]))(
          state_values("alerts_on", "aws_cloudwatch_metric_alarm.instance_status_check[0]"))
      == ("StatusCheckFailed", {"InstanceId": MOCK_INSTANCE_ID}, ["arn:aws:sns:us-east-1:123456789012:assessment-alerts"])),
+    ("users_upgrade", "existing users ivan1 and assessment move into session_users without being recreated",
+     lambda: [(change("users_upgrade", 'aws_iam_user.session["%s"]' % u).get("previous_address"),
+               "delete" in actions("users_upgrade", 'aws_iam_user.session["%s"]' % u)
+               or "create" in actions("users_upgrade", 'aws_iam_user.session["%s"]' % u)) for u in ("ivan1", "assessment")]
+     == [("aws_iam_user.ivan1", False), ("aws_iam_user.assessment", False)]),
+    ("users_custom", "session_users sets the users of the session group",
+     lambda: state_values("users_custom", "aws_iam_group_membership.ssm_session_users")["users"] == ["alice"]
+     and output("users_custom", "session_users") == ["alice"]
+     and RUNS["users_custom"]["state"]["outputs"].get("ivan1_user", {}).get("value") is None),
+    ("outputs", "default users ivan1 and assessment, old outputs kept",
+     lambda: output("outputs", "session_users") == ["assessment", "ivan1"]
+     and output("outputs", "ivan1_user") == "ivan1" and output("outputs", "assessment_user") == "assessment"),
 ]
 
 

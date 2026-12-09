@@ -93,3 +93,9 @@ variable "alert_email" {
   type        = string
   default     = null
 }
+
+variable "session_users" {
+  description = "IAM users created in the group ssm-session-users, which may open SSM sessions on the instance"
+  type        = list(string)
+  default     = ["ivan1", "assessment"]
+}

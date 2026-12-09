@@ -44,14 +44,21 @@ resource "aws_iam_policy" "ssm_session_manager_policy" {
   })
 }
 
-resource "aws_iam_user" "ivan1" {
-  name = "ivan1"
-  path = "/"
+resource "aws_iam_user" "session" {
+  for_each = toset(var.session_users)
+  name     = each.key
+  path     = "/"
 }
 
-resource "aws_iam_user" "assessment" {
-  name = "assessment"
-  path = "/"
+# The users were separate resources before; these keep them in the state instead of recreating them.
+moved {
+  from = aws_iam_user.ivan1
+  to   = aws_iam_user.session["ivan1"]
+}
+
+moved {
+  from = aws_iam_user.assessment
+  to   = aws_iam_user.session["assessment"]
 }
 
 resource "aws_iam_group" "ssm_session_users" {
@@ -62,10 +69,7 @@ resource "aws_iam_group" "ssm_session_users" {
 resource "aws_iam_group_membership" "ssm_session_users" {
   name  = "ssm-session-users-membership"
   group = aws_iam_group.ssm_session_users.name
-  users = [
-    aws_iam_user.ivan1.name,
-    aws_iam_user.assessment.name
-  ]
+  users = [for u in aws_iam_user.session : u.name]
 }
 
 resource "aws_iam_group_policy_attachment" "ssm_session_users" {
@@ -73,10 +77,18 @@ resource "aws_iam_group_policy_attachment" "ssm_session_users" {
   policy_arn = aws_iam_policy.ssm_session_manager_policy.arn
 }
 
+output "session_users" {
+  description = "IAM users that may open SSM sessions on the instance"
+  value       = sort([for u in aws_iam_user.session : u.name])
+}
+
+# Kept from before session_users; null when the user is not in session_users.
 output "ivan1_user" {
-  value = aws_iam_user.ivan1.name
+  description = "Name of the IAM user ivan1 (null when not in session_users)"
+  value       = try(aws_iam_user.session["ivan1"].name, null)
 }
 
 output "assessment_user" {
-  value = aws_iam_user.assessment.name
+  description = "Name of the IAM user assessment (null when not in session_users)"
+  value       = try(aws_iam_user.session["assessment"].name, null)
 }

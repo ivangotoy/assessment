@@ -151,3 +151,22 @@ run "alerts_on" {
     alert_email = "ops@example.com"
   }
 }
+
+run "users_before" {
+  state_key = "users_upgrade"
+  module {
+    source = "./tests/fixtures/before-session-users"
+  }
+}
+
+run "users_upgrade" {
+  state_key = "users_upgrade"
+  command   = plan
+}
+
+run "users_custom" {
+  command = apply
+  variables {
+    session_users = ["alice"]
+  }
+}
