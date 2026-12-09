@@ -64,3 +64,15 @@ variable "instance_type" {
   type        = string
   default     = "t2.micro"
 }
+
+variable "create_vpc_endpoints" {
+  description = "Create VPC endpoints for SSM (ssm, ssmmessages, ec2messages) and S3; the instance then sends HTTPS only to them, not to the internet"
+  type        = bool
+  default     = false
+}
+
+variable "instance_route_table_ids" {
+  description = "Route tables of the instance subnet, for the S3 gateway endpoint (needed with create_vpc_endpoints)"
+  type        = list(string)
+  default     = []
+}

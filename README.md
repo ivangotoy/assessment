@@ -24,7 +24,7 @@ Terraform for a hardened single web server on AWS. Used for educational and asse
 
 - Terraform >= 1.7 and the AWS provider ~> 5.38 (`hardened-server/versions.tf`; the lock files pin 5.38.0)
 - an AWS account, a VPC with at least two subnets in different availability zones for the ALB, and a subnet for the instance
-- a private instance subnet needs a NAT gateway or VPC endpoints (ssm, ssmmessages, ec2messages, S3) for SSM and package updates; else set `associate_public_ip = true`
+- a private instance subnet needs a NAT gateway or VPC endpoints (ssm, ssmmessages, ec2messages, S3) for SSM and package updates: set `create_vpc_endpoints = true` and `instance_route_table_ids` to create them (interface endpoints cost money per hour), or set `associate_public_ip = true`
 
 ## Usage
 
@@ -49,6 +49,8 @@ The root module does not call `hardened-server/` yet; until it does, `terraform 
 | `ami_ssm_parameter` | string | `"/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"` | public SSM parameter that holds the current image id |
 | `waf_rate_limit` | number | `2000` | WAF blocks a source IP above this many requests in 5 minutes; `0` turns the rule off (else 100 to 2000000000) |
 | `instance_type` | string | `"t2.micro"` | EC2 instance type |
+| `create_vpc_endpoints` | bool | `false` | create VPC endpoints for SSM (ssm, ssmmessages, ec2messages) and S3; the instance then sends HTTPS only to them, not to the internet |
+| `instance_route_table_ids` | list(string) | `[]` | route tables of the instance subnet, for the S3 gateway endpoint (needed with `create_vpc_endpoints`) |
 
 ## Outputs
 

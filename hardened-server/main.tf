@@ -106,7 +106,9 @@ resource "aws_vpc_security_group_ingress_rule" "instance_from_alb" {
   referenced_security_group_id = aws_security_group.alb_sg.id
 }
 
+# Without the VPC endpoints the instance reaches SSM and the package repositories over the internet.
 resource "aws_vpc_security_group_egress_rule" "instance_https_out" {
+  count             = var.create_vpc_endpoints ? 0 : 1
   security_group_id = aws_security_group.instance_sg.id
   description       = "HTTPS to SSM endpoints and package repositories"
   ip_protocol       = "tcp"

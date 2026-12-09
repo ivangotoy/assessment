@@ -35,6 +35,11 @@ mock_provider "aws" {
       insecure_value = "ami-0aaaaaaaaaaaaaaa1"
     }
   }
+  mock_resource "aws_vpc_endpoint" {
+    defaults = {
+      prefix_list_id = "pl-0123456789abcdef0"
+    }
+  }
   mock_data "aws_region" {
     defaults = {
       name = "us-east-1"
@@ -88,4 +93,24 @@ run "instance_type" {
   variables {
     instance_type = "t3.small"
   }
+}
+
+run "endpoints_off" {
+  command = plan
+}
+
+run "endpoints_on" {
+  command = plan
+  variables {
+    create_vpc_endpoints     = true
+    instance_route_table_ids = ["rtb-0123456789abcdef0"]
+  }
+}
+
+run "endpoints_no_route_tables" {
+  command = plan
+  variables {
+    create_vpc_endpoints = true
+  }
+  expect_failures = [aws_vpc_endpoint.ssm]
 }

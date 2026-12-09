@@ -83,7 +83,22 @@ CHECKS = [
      lambda: [r["name"] for r in after("waf_rate_off", "aws_wafv2_web_acl.nginx_waf")["rule"]]
      == ["AWS-AWSManagedRulesCommonRuleSet"]),
     ("waf_rate_invalid", "waf_rate_limit below 100 is refused", lambda: True),    ("instance_type", "instance_type sets the instance size",
-     lambda: after("instance_type", "aws_instance.assessment_instance")["instance_type"] == "t3.small"),
+     lambda: after("instance_type", "aws_instance.assessment_instance")["instance_type"] == "t3.small"),    ("endpoints_off", "by default no endpoints and the instance sends HTTPS to the internet",
+     lambda: after("endpoints_off", "aws_vpc_security_group_egress_rule.instance_https_out[0]")["cidr_ipv4"] == "0.0.0.0/0"
+     and not [a for a in planned_addresses("endpoints_off") if a.startswith("aws_vpc_endpoint.")]),
+    ("endpoints_on", "create_vpc_endpoints adds ssm, ssmmessages and ec2messages interface endpoints in the instance subnet",
+     lambda: sorted((a["service_name"], a["vpc_endpoint_type"], a["private_dns_enabled"], tuple(a["subnet_ids"]))
+                    for a in (after("endpoints_on", 'aws_vpc_endpoint.ssm["%s"]' % s) for s in ("ssm", "ssmmessages", "ec2messages")))
+     == [("com.amazonaws.us-east-1.%s" % s, "Interface", True, ("subnet-0123456789abcdef0",)) for s in ("ec2messages", "ssm", "ssmmessages")]),
+    ("endpoints_on", "create_vpc_endpoints adds the S3 gateway endpoint on the given route tables",
+     lambda: (after("endpoints_on", "aws_vpc_endpoint.s3[0]")["vpc_endpoint_type"],
+              after("endpoints_on", "aws_vpc_endpoint.s3[0]")["route_table_ids"]) == ("Gateway", ["rtb-0123456789abcdef0"])),
+    ("endpoints_on", "with endpoints the instance has no internet egress, only HTTPS to the endpoints and S3",
+     lambda: ("aws_vpc_security_group_egress_rule.instance_https_out[0]" not in planned_addresses("endpoints_on")
+     or actions("endpoints_on", "aws_vpc_security_group_egress_rule.instance_https_out[0]") == ["delete"])
+     and actions("endpoints_on", "aws_vpc_security_group_egress_rule.instance_to_endpoints[0]") == ["create"]
+     and after("endpoints_on", "aws_vpc_security_group_egress_rule.instance_to_s3[0]")["from_port"] == 443),
+    ("endpoints_no_route_tables", "create_vpc_endpoints without route tables is refused", lambda: True),
 ]
 
 

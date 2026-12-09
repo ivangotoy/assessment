@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Opt-in VPC endpoints (`create_vpc_endpoints`, `instance_route_table_ids`): SSM interface endpoints and an S3 gateway endpoint; the instance then sends HTTPS only to them instead of `0.0.0.0/0`.
 - userdata: AIDE now gets its baseline (`aide --init`) and a daily check through cron, crond is enabled, and the first-boot output is kept in `/var/log/userdata.log`. Applies to new instances.
 - New variable `instance_type` (default `t2.micro`, as before).
 - WAF rate rule: a source IP above `waf_rate_limit` requests in 5 minutes (default 2000, `0` = off) is blocked.
