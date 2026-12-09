@@ -9,3 +9,4 @@ instance_subnet_id = "subnet-0123456789abcdef0"
 # instance_type = "t3.small"
 # create_vpc_endpoints     = true                       # SSM + S3 endpoints, no internet egress from the instance
 # instance_route_table_ids = ["rtb-0123456789abcdef0"]  # route tables of the instance subnet (S3 gateway endpoint)
+# waf_log_retention_days = 30   # WAF request log in CloudWatch Logs

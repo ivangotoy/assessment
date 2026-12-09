@@ -98,7 +98,14 @@ CHECKS = [
      or actions("endpoints_on", "aws_vpc_security_group_egress_rule.instance_https_out[0]") == ["delete"])
      and actions("endpoints_on", "aws_vpc_security_group_egress_rule.instance_to_endpoints[0]") == ["create"]
      and after("endpoints_on", "aws_vpc_security_group_egress_rule.instance_to_s3[0]")["from_port"] == 443),
-    ("endpoints_no_route_tables", "create_vpc_endpoints without route tables is refused", lambda: True),
+    ("endpoints_no_route_tables", "create_vpc_endpoints without route tables is refused", lambda: True),    ("endpoints_off", "WAF logging is off by default",
+     lambda: not [a for a in planned_addresses("endpoints_off") if "aws_cloudwatch_log_group" in a or "logging_configuration" in a]),
+    ("waf_logging_on", "waf_log_retention_days logs the WAF to aws-waf-logs-assessment with that retention",
+     lambda: (state_values("waf_logging_on", "aws_cloudwatch_log_group.waf[0]")["name"],
+              state_values("waf_logging_on", "aws_cloudwatch_log_group.waf[0]")["retention_in_days"],
+              state_values("waf_logging_on", "aws_wafv2_web_acl_logging_configuration.waf[0]")["log_destination_configs"])
+     == ("aws-waf-logs-assessment", 30, ["arn:aws:logs:us-east-1:123456789012:log-group:aws-waf-logs-assessment"])),
+    ("waf_logging_invalid", "a retention CloudWatch does not offer is refused", lambda: True),
 ]
 
 

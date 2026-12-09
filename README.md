@@ -11,7 +11,7 @@ Terraform for a hardened single web server on AWS. Used for educational and asse
 
 - one EC2 instance (the current Amazon Linux 2023 image from the AWS public SSM parameter, or the image pinned with `ami_id`) with an encrypted root disk, IMDSv2 only and no public IP by default; nginx serves the site
 - an internet-facing Application Load Balancer in front of it; plain HTTP forwards to the instance, or redirects to HTTPS when `acm_certificate_arn` is set (TLS 1.2/1.3 policy)
-- AWS WAF v2 on the ALB with the AWS managed common rule set and a rate limit per source IP (`waf_rate_limit`)
+- AWS WAF v2 on the ALB with the AWS managed common rule set and a rate limit per source IP (`waf_rate_limit`); optional request logging to CloudWatch Logs (`waf_log_retention_days`)
 - security groups: the ALB takes HTTP/HTTPS from the internet and talks only to the instance on port 80; the instance takes port 80 only from the ALB and sends only HTTPS out
 - shell access only through SSM Session Manager: the instance role has `AmazonSSMManagedInstanceCore`; the IAM users `ivan1` and `assessment` are in the group `ssm-session-users`, which may start sessions on this instance only
 - no SSH: no key pair, and the first boot removes the SSH server
@@ -48,6 +48,7 @@ The root module does not call `hardened-server/` yet; until it does, `terraform 
 | `ami_id` | string | `null` | pin the instance image; null takes the current image (a newer image replaces the instance on the next apply) |
 | `ami_ssm_parameter` | string | `"/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"` | public SSM parameter that holds the current image id |
 | `waf_rate_limit` | number | `2000` | WAF blocks a source IP above this many requests in 5 minutes; `0` turns the rule off (else 100 to 2000000000) |
+| `waf_log_retention_days` | number | `null` | log WAF requests to the CloudWatch log group `aws-waf-logs-assessment`, kept this many days (a CloudWatch Logs retention value); `null` turns logging off |
 | `instance_type` | string | `"t2.micro"` | EC2 instance type |
 | `create_vpc_endpoints` | bool | `false` | create VPC endpoints for SSM (ssm, ssmmessages, ec2messages) and S3; the instance then sends HTTPS only to them, not to the internet |
 | `instance_route_table_ids` | list(string) | `[]` | route tables of the instance subnet, for the S3 gateway endpoint (needed with `create_vpc_endpoints`) |

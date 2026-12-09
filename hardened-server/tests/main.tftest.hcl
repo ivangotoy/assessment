@@ -40,6 +40,11 @@ mock_provider "aws" {
       prefix_list_id = "pl-0123456789abcdef0"
     }
   }
+  mock_resource "aws_cloudwatch_log_group" {
+    defaults = {
+      arn = "arn:aws:logs:us-east-1:123456789012:log-group:aws-waf-logs-assessment"
+    }
+  }
   mock_data "aws_region" {
     defaults = {
       name = "us-east-1"
@@ -113,4 +118,19 @@ run "endpoints_no_route_tables" {
     create_vpc_endpoints = true
   }
   expect_failures = [aws_vpc_endpoint.ssm]
+}
+
+run "waf_logging_on" {
+  command = apply
+  variables {
+    waf_log_retention_days = 30
+  }
+}
+
+run "waf_logging_invalid" {
+  command = plan
+  variables {
+    waf_log_retention_days = 2
+  }
+  expect_failures = [var.waf_log_retention_days]
 }

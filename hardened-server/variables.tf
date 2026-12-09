@@ -76,3 +76,14 @@ variable "instance_route_table_ids" {
   type        = list(string)
   default     = []
 }
+
+variable "waf_log_retention_days" {
+  description = "Log WAF requests to the CloudWatch log group aws-waf-logs-assessment, kept this many days; null turns logging off"
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.waf_log_retention_days == null || contains([1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653], coalesce(var.waf_log_retention_days, 0))
+    error_message = "waf_log_retention_days must be null (off) or a CloudWatch Logs retention: 1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288 or 3653."
+  }
+}
