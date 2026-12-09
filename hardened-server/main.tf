@@ -1,6 +1,12 @@
 # Current Amazon Linux 2023 image, published by AWS as a public SSM parameter (insecure_value is not secret).
+# Read only when ami_id does not pin the image (null or "" leaves it unpinned, as coalesce did).
+locals {
+  ami_pinned = var.ami_id != null && var.ami_id != ""
+}
+
 data "aws_ssm_parameter" "al2023_ami" {
-  name = var.ami_ssm_parameter
+  count = local.ami_pinned ? 0 : 1
+  name  = var.ami_ssm_parameter
 }
 
 resource "aws_iam_role" "ssm_role" {
@@ -32,7 +38,7 @@ resource "aws_iam_instance_profile" "ssm_instance_profile" {
 }
 
 resource "aws_instance" "assessment_instance" {
-  ami                         = coalesce(var.ami_id, data.aws_ssm_parameter.al2023_ami.insecure_value)
+  ami                         = local.ami_pinned ? var.ami_id : data.aws_ssm_parameter.al2023_ami[0].insecure_value
   instance_type               = var.instance_type
   subnet_id                   = var.instance_subnet_id
   vpc_security_group_ids      = [aws_security_group.instance_sg.id]

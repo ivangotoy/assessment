@@ -74,7 +74,9 @@ CHECKS = [
      == "aws ssm start-session --target %s --region us-east-1" % MOCK_INSTANCE_ID),    ("ami_current", "instance image is the current image from the SSM parameter",
      lambda: after("ami_current", "aws_instance.assessment_instance")["ami"] == "ami-0aaaaaaaaaaaaaaa1"),
     ("ami_pinned", "ami_id pins the instance image",
-     lambda: after("ami_pinned", "aws_instance.assessment_instance")["ami"] == "ami-0bbbbbbbbbbbbbbb2"),    ("waf_rate_default", "WAF blocks a source IP above 2000 requests in 5 minutes by default",
+     lambda: after("ami_pinned", "aws_instance.assessment_instance")["ami"] == "ami-0bbbbbbbbbbbbbbb2"),    ("ami_empty", "ami_id = \"\" takes the current image, as null does",
+     lambda: after("ami_empty", "aws_instance.assessment_instance")["ami"] == "ami-0aaaaaaaaaaaaaaa1"),
+    ("waf_rate_default", "WAF blocks a source IP above 2000 requests in 5 minutes by default",
      lambda: [(r["name"], r["action"][0]["block"] != [], r["statement"][0]["rate_based_statement"][0]["limit"],
                r["statement"][0]["rate_based_statement"][0]["aggregate_key_type"])
               for r in after("waf_rate_default", "aws_wafv2_web_acl.nginx_waf")["rule"] if r["name"] == "rate-limit"]

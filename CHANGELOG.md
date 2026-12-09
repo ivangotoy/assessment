@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- With `ami_id` set, the image SSM parameter is no longer read.
 - `userdata.sh` is read relative to the module (`path.module`), so `hardened-server/` works when another configuration calls it; `tests/module-test.sh` checks that.
 - The session policy ARNs take the region of the AWS provider; `aws_region` is no longer used (still accepted, so existing tfvars files keep working).
 - Tests: `security-check.sh` also runs `trivy config` with every opt-in on; accepted there: AWS-0017 (the WAF log group uses CloudWatch Logs encryption, not an own KMS key).

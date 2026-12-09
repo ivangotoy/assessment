@@ -82,6 +82,17 @@ run "ami_pinned" {
   variables {
     ami_id = "ami-0bbbbbbbbbbbbbbb2"
   }
+  assert {
+    condition     = length(data.aws_ssm_parameter.al2023_ami) == 0
+    error_message = "ami_id pins the image, so the SSM parameter must not be read."
+  }
+}
+
+run "ami_empty" {
+  command = plan
+  variables {
+    ami_id = ""
+  }
 }
 
 run "waf_rate_default" {
