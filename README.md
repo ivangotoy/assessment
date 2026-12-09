@@ -25,7 +25,7 @@ Terraform for a hardened single web server on AWS. Used for educational and asse
 
 - Terraform >= 1.7 and the AWS provider ~> 5.38 (`hardened-server/versions.tf`; the lock files pin 5.38.0); the tests in `hardened-server/tftests/` need Terraform >= 1.11
 - an AWS account, a VPC with at least two subnets in different availability zones for the ALB, and a subnet for the instance
-- a private instance subnet needs a NAT gateway or VPC endpoints (ssm, ssmmessages, ec2messages, S3) for SSM and package updates: set `create_vpc_endpoints = true` and `instance_route_table_ids` to create them (interface endpoints cost money per hour), or set `associate_public_ip = true`
+- a private instance subnet needs a NAT gateway or VPC endpoints (ssm, ssmmessages, ec2messages, S3) for SSM and package updates: set `create_vpc_endpoints = true` and `instance_route_table_ids` to create them (interface endpoints cost money per hour), or set `associate_public_ip = true`; the interface endpoints use private DNS, so the VPC needs DNS resolution and DNS hostnames enabled
 
 ## Usage
 
