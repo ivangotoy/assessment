@@ -22,7 +22,10 @@ grep -nE '^[[:space:]]*encrypt[[:space:]]*=[[:space:]]*true' "$R/backend.tf" >/d
   && ok 'state encryption kept on' || ko 'state encryption not set in backend.tf'
 
 # 2. IAM: StartSession never on "*", instance role does not carry the human-user policy, no user attachments.
-st=$(awk '/"ssm:StartSession"/{f=1} f&&/Resource/{print; exit}' "$HS/iam.tf")
+# Every line of the Resource list, up to its closing bracket (or the one line of a plain string).
+st=$(awk '/"ssm:StartSession"/{f=1}
+  f && !r && /Resource/{r=1; print; if ($0 !~ /\[/ || $0 ~ /\]/) exit; next}
+  r{print; if ($0 ~ /\]/) exit}' "$HS/iam.tf")
 case "$st" in
   *'"*"'*|'') ko "ssm:StartSession resource is not scoped (${st:-none})" ;;
   *) ok 'ssm:StartSession scoped to named resources' ;;
