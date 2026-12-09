@@ -40,4 +40,11 @@ if ! tf init -backend=false -input=false -no-color -lockfile=readonly -test-dire
   exit 1
 fi
 tf test -test-directory=tftests -json -verbose >"$W/test.json" 2>"$W/test.err"
-python3 -I "$R/tests/tf_checks.py" "$W/test.json" || { cat "$W/test.err"; exit 1; }
+trc=$?
+python3 -I "$R/tests/tf_checks.py" "$W/test.json"
+prc=$?
+if [ "$trc" -ne 0 ] || [ "$prc" -ne 0 ]; then
+  cat "$W/test.err"
+  echo "FAIL tf-test: terraform test rc=$trc, tf_checks.py rc=$prc"
+  exit 1
+fi

@@ -164,7 +164,14 @@ def main():
                 ok, why = False, "missing %s" % e
         print("%s %s: %s%s" % ("PASS" if ok else "FAIL", run, what, (" (" + why + ")") if why else ""))
         failed += not ok
-    print("tf-test: %d checks, %d failed" % (len(CHECKS), failed))
+    # Run blocks without an entry in CHECKS (e.g. the "before" fixtures) must pass too.
+    checked = {run for run, _, _ in CHECKS}
+    for run in sorted(set(RUNS) - checked):
+        if RUNS[run].get("status") != "pass":
+            print("FAIL %s: run block failed (status %s %s)"
+                  % (run, RUNS[run].get("status"), " | ".join(RUNS[run]["errors"])[:400]))
+            failed += 1
+    print("tf-test: %d checks, %d run blocks, %d failed" % (len(CHECKS), len(RUNS), failed))
     return 1 if failed or not CHECKS else 0
 
 

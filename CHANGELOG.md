@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tests: `tf-test.sh` fails when any `terraform test` run block fails, also one without a check in `tf_checks.py`.
 - New variable `session_users` (default `["ivan1", "assessment"]`) and output `session_users`; the users moved to `aws_iam_user.session[...]` with `moved` blocks, so existing users are kept, not recreated. Outputs `ivan1_user` and `assessment_user` stay (null when the user is not in the list).
 - Opt-in alerts (`alert_email`): SNS topic encrypted with a customer managed KMS key (the AWS managed `alias/aws/sns` key does not let CloudWatch alarms publish) with a mail subscription, CloudWatch alarms on ALB unhealthy hosts and the instance status check.
 - Opt-in WAF logging to the CloudWatch log group `aws-waf-logs-assessment` (`waf_log_retention_days`).
