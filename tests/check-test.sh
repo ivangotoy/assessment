@@ -9,7 +9,9 @@ cp -R "$R"/. "$W"/
 printf 'variable "check_test_bad_format" {\ntype=string\n}\n' >"$W/hardened-server/zz-check-test.tf"
 out=$(bash "$W/tests/check.sh" "$W" 2>&1)
 rc=$?
-if [ "$rc" -ne 0 ] && grep -q '^FAIL terraform fmt' <<<"$out" && grep -q '^check: FAILED' <<<"$out"; then
+# The fmt diff must name the bad file: a fmt step that fails for another reason (no terraform) is no proof.
+if [ "$rc" -ne 0 ] && grep -q '^FAIL terraform fmt' <<<"$out" && grep -q 'zz-check-test.tf' <<<"$out" &&
+  grep -q '^check: FAILED' <<<"$out"; then
   echo 'PASS check-test: check.sh fails a badly formatted tree'
   exit 0
 fi
