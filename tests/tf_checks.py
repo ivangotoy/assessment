@@ -1,6 +1,6 @@
 """Assertions over `terraform test -json -verbose` output (run by tests/tf-test.sh).
 
-Every check names a run block of hardened-server/tests/*.tftest.hcl. It passes only when that run
+Every check names a run block of hardened-server/tftests/*.tftest.hcl. It passes only when that run
 passed and the planned (command = plan) or applied (command = apply) values show the behaviour.
 """
 import json

@@ -3,11 +3,11 @@
 # then tests/tf_checks.py asserts over the plans and states that terraform test prints.
 # Usage: tests/tf-test.sh [repo dir]
 #   needs python3 and docker (image TF_TEST_IMAGE, default hashicorp/terraform:1.17.1),
-#   or TERRAFORM=<path of a terraform >= 1.9 binary>; TF_PLUGIN_CACHE_DIR is reused when set.
+#   or TERRAFORM=<path of a terraform >= 1.11 binary (state_key in run blocks)>; TF_PLUGIN_CACHE_DIR is reused when set.
 set -u
 R=$(cd "${1:-$(dirname "$0")/..}" && pwd)
 IMG=${TF_TEST_IMAGE:-hashicorp/terraform:1.17.1}
-for f in "$R"/hardened-server/tests/*.tftest.hcl; do
+for f in "$R"/hardened-server/tftests/*.tftest.hcl; do
   if ! grep -q '^mock_provider "aws"' "$f"; then
     echo "FAIL tf-test: $f has no mock_provider \"aws\" and would create real AWS resources"
     exit 1
@@ -32,10 +32,10 @@ tf() {
     -e AWS_EC2_METADATA_DISABLED "${cache[@]}" -v "$W:/w" -w /w/hardened-server "$IMG" "$@"
 }
 
-if ! tf init -backend=false -input=false -no-color -lockfile=readonly >"$W/init.log" 2>&1; then
+if ! tf init -backend=false -input=false -no-color -lockfile=readonly -test-directory=tftests >"$W/init.log" 2>&1; then
   cat "$W/init.log"
   echo 'FAIL tf-test: terraform init'
   exit 1
 fi
-tf test -json -verbose >"$W/test.json" 2>"$W/test.err"
+tf test -test-directory=tftests -json -verbose >"$W/test.json" 2>"$W/test.err"
 python3 -I "$R/tests/tf_checks.py" "$W/test.json" || { cat "$W/test.err"; exit 1; }

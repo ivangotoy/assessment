@@ -155,7 +155,7 @@ run "alerts_on" {
 run "egress_before" {
   state_key = "egress_upgrade"
   module {
-    source = "./tests/fixtures/before-egress-count"
+    source = "./tftests/fixtures/before-egress-count"
   }
 }
 
@@ -167,7 +167,7 @@ run "egress_upgrade" {
 run "users_before" {
   state_key = "users_upgrade"
   module {
-    source = "./tests/fixtures/before-session-users"
+    source = "./tftests/fixtures/before-session-users"
   }
 }
 

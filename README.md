@@ -23,7 +23,7 @@ Terraform for a hardened single web server on AWS. Used for educational and asse
 
 ## Requirements
 
-- Terraform >= 1.7 and the AWS provider ~> 5.38 (`hardened-server/versions.tf`; the lock files pin 5.38.0)
+- Terraform >= 1.7 and the AWS provider ~> 5.38 (`hardened-server/versions.tf`; the lock files pin 5.38.0); the tests in `hardened-server/tftests/` need Terraform >= 1.11
 - an AWS account, a VPC with at least two subnets in different availability zones for the ALB, and a subnet for the instance
 - a private instance subnet needs a NAT gateway or VPC endpoints (ssm, ssmmessages, ec2messages, S3) for SSM and package updates: set `create_vpc_endpoints = true` and `instance_route_table_ids` to create them (interface endpoints cost money per hour), or set `associate_public_ip = true`
 
@@ -72,8 +72,8 @@ The root module does not call `hardened-server/` yet; until it does, `terraform 
 `tests/check.sh` runs every check with one command and never uses AWS credentials:
 
 - `terraform fmt -check`, `init -backend=false` and `validate` in the root and in `hardened-server/`
-- `tests/tf-test.sh`: `terraform test` with a mocked AWS provider (`hardened-server/tests/*.tftest.hcl`), then `tests/tf_checks.py` checks the plans and states (needs Terraform >= 1.9 or docker)
-- `tests/versions-test.sh`: Terraform 1.6 must refuse the module (needs docker)
+- `tests/tf-test.sh`: `terraform test` with a mocked AWS provider (`hardened-server/tftests/*.tftest.hcl`), then `tests/tf_checks.py` checks the plans and states (needs Terraform >= 1.11 or docker)
+- `tests/versions-test.sh`: Terraform 1.6 must refuse the module and Terraform 1.7 must init and validate it (needs docker)
 - `tests/userdata-test.sh`: runs `userdata.sh` in a throwaway container with stubbed package and service commands (needs docker)
 - `tests/docs-test.sh`: the Inputs and Outputs tables and `terraform.tfvars.example` match the module
 - `bash -n` and `shellcheck` on the scripts
