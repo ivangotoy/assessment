@@ -82,7 +82,8 @@ CHECKS = [
     ("waf_rate_off", "waf_rate_limit = 0 removes the rate rule",
      lambda: [r["name"] for r in after("waf_rate_off", "aws_wafv2_web_acl.nginx_waf")["rule"]]
      == ["AWS-AWSManagedRulesCommonRuleSet"]),
-    ("waf_rate_invalid", "waf_rate_limit below 100 is refused", lambda: True),
+    ("waf_rate_invalid", "waf_rate_limit below 100 is refused", lambda: True),    ("instance_type", "instance_type sets the instance size",
+     lambda: after("instance_type", "aws_instance.assessment_instance")["instance_type"] == "t3.small"),
 ]
 
 

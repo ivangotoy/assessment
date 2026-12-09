@@ -48,6 +48,7 @@ The root module does not call `hardened-server/` yet; until it does, `terraform 
 | `ami_id` | string | `null` | pin the instance image; null takes the current image (a newer image replaces the instance on the next apply) |
 | `ami_ssm_parameter` | string | `"/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"` | public SSM parameter that holds the current image id |
 | `waf_rate_limit` | number | `2000` | WAF blocks a source IP above this many requests in 5 minutes; `0` turns the rule off (else 100 to 2000000000) |
+| `instance_type` | string | `"t2.micro"` | EC2 instance type |
 
 ## Outputs
 

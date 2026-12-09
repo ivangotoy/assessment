@@ -33,7 +33,7 @@ resource "aws_iam_instance_profile" "ssm_instance_profile" {
 
 resource "aws_instance" "assessment_instance" {
   ami                         = coalesce(var.ami_id, data.aws_ssm_parameter.al2023_ami.insecure_value)
-  instance_type               = "t2.micro"
+  instance_type               = var.instance_type
   subnet_id                   = var.instance_subnet_id
   vpc_security_group_ids      = [aws_security_group.instance_sg.id]
   associate_public_ip_address = var.associate_public_ip

@@ -82,3 +82,10 @@ run "waf_rate_invalid" {
   }
   expect_failures = [var.waf_rate_limit]
 }
+
+run "instance_type" {
+  command = plan
+  variables {
+    instance_type = "t3.small"
+  }
+}

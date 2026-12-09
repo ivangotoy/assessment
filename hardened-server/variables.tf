@@ -58,3 +58,9 @@ variable "waf_rate_limit" {
     error_message = "waf_rate_limit must be 0 (off) or 100 to 2000000000."
   }
 }
+
+variable "instance_type" {
+  description = "EC2 instance type"
+  type        = string
+  default     = "t2.micro"
+}
