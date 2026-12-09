@@ -128,6 +128,11 @@ CHECKS = [
      lambda: (lambda a: (a["metric_name"], a["dimensions"], a["alarm_actions"]))(
          state_values("alerts_on", "aws_cloudwatch_metric_alarm.instance_status_check[0]"))
      == ("StatusCheckFailed", {"InstanceId": MOCK_INSTANCE_ID}, ["arn:aws:sns:us-east-1:123456789012:assessment-alerts"])),
+    ("egress_upgrade", "the existing instance egress rule becomes instance_https_out[0] without being recreated",
+     lambda: (change("egress_upgrade", "aws_vpc_security_group_egress_rule.instance_https_out[0]").get("previous_address"),
+              "create" in actions("egress_upgrade", "aws_vpc_security_group_egress_rule.instance_https_out[0]")
+              or "delete" in actions("egress_upgrade", "aws_vpc_security_group_egress_rule.instance_https_out[0]"))
+     == ("aws_vpc_security_group_egress_rule.instance_https_out", False)),
     ("users_upgrade", "existing users ivan1 and assessment move into session_users without being recreated",
      lambda: [(change("users_upgrade", 'aws_iam_user.session["%s"]' % u).get("previous_address"),
                "delete" in actions("users_upgrade", 'aws_iam_user.session["%s"]' % u)

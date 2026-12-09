@@ -152,6 +152,18 @@ run "alerts_on" {
   }
 }
 
+run "egress_before" {
+  state_key = "egress_upgrade"
+  module {
+    source = "./tests/fixtures/before-egress-count"
+  }
+}
+
+run "egress_upgrade" {
+  state_key = "egress_upgrade"
+  command   = plan
+}
+
 run "users_before" {
   state_key = "users_upgrade"
   module {
