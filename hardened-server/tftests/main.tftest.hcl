@@ -182,3 +182,10 @@ run "users_custom" {
     session_users = ["alice"]
   }
 }
+
+run "region_from_provider" {
+  command = apply
+  variables {
+    aws_region = "eu-west-1"
+  }
+}

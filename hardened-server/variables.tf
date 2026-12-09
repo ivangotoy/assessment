@@ -1,5 +1,5 @@
 variable "aws_region" {
-  description = "The AWS region to create resources in"
+  description = "Not used: the region comes from the AWS provider configuration; kept so existing tfvars files still work"
   type        = string
   default     = "us-east-1"
 }

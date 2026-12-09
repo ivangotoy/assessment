@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The session policy ARNs take the region of the AWS provider; `aws_region` is no longer used (still accepted, so existing tfvars files keep working).
 - Tests: `security-check.sh` also runs `trivy config` with every opt-in on; accepted there: AWS-0017 (the WAF log group uses CloudWatch Logs encryption, not an own KMS key).
 - Tests: new `harness-test.sh` proves that `tf-test.sh`, `security-check.sh`, `docs-test.sh`, `check-test.sh` and the docker tests fail on trees that break what they guard.
 - Tests: `check-test.sh` also requires the fmt diff to name the badly formatted file.

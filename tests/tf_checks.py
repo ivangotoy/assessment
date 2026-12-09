@@ -142,6 +142,11 @@ CHECKS = [
      lambda: state_values("users_custom", "aws_iam_group_membership.ssm_session_users")["users"] == ["alice"]
      and output("users_custom", "session_users") == ["alice"]
      and RUNS["users_custom"]["state"]["outputs"].get("ivan1_user", {}).get("value") is None),
+    ("region_from_provider", "session policy ARNs use the provider region, not var.aws_region",
+     lambda: (lambda p: (p["Statement"][0]["Resource"][1], p["Statement"][2]["Resource"]))(
+         json.loads(state_values("region_from_provider", "aws_iam_policy.ssm_session_manager_policy")["policy"]))
+     == ("arn:aws:ssm:us-east-1:123456789012:document/SSM-SessionManagerRunShell",
+         "arn:aws:ssm:us-east-1:123456789012:session/${aws:username}-*")),
     ("outputs", "default users ivan1 and assessment, old outputs kept",
      lambda: output("outputs", "session_users") == ["assessment", "ivan1"]
      and output("outputs", "ivan1_user") == "ivan1" and output("outputs", "assessment_user") == "assessment"),

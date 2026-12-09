@@ -13,7 +13,7 @@ resource "aws_iam_policy" "ssm_session_manager_policy" {
         ],
         Resource = [
           aws_instance.assessment_instance.arn,
-          "arn:aws:ssm:${var.aws_region}:${var.aws_account_id}:document/SSM-SessionManagerRunShell"
+          "arn:aws:ssm:${data.aws_region.current.name}:${var.aws_account_id}:document/SSM-SessionManagerRunShell"
         ],
         Condition = {
           BoolIfExists = {
@@ -38,7 +38,7 @@ resource "aws_iam_policy" "ssm_session_manager_policy" {
           "ssm:TerminateSession",
           "ssm:ResumeSession"
         ],
-        Resource = "arn:aws:ssm:${var.aws_region}:${var.aws_account_id}:session/$${aws:username}-*"
+        Resource = "arn:aws:ssm:${data.aws_region.current.name}:${var.aws_account_id}:session/$${aws:username}-*"
       }
     ]
   })

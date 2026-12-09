@@ -43,7 +43,7 @@ The root module does not call `hardened-server/` yet; until it does, `terraform 
 | `vpc_id` | string | required | VPC of the ALB, the instance and their security groups |
 | `alb_subnet_ids` | list(string) | required | subnets of the ALB, at least two availability zones |
 | `instance_subnet_id` | string | required | subnet of the instance |
-| `aws_region` | string | `"us-east-1"` | region used in the session policy ARNs |
+| `aws_region` | string | `"us-east-1"` | not used: the region comes from the AWS provider configuration; kept so existing tfvars files still work |
 | `associate_public_ip` | bool | `false` | give the instance a public IP (only for subnets without NAT or VPC endpoints) |
 | `acm_certificate_arn` | string | `null` | ACM certificate for an HTTPS listener; when set, HTTP redirects to HTTPS |
 | `ami_id` | string | `null` | pin the instance image; null takes the current image (a newer image replaces the instance on the next apply) |
