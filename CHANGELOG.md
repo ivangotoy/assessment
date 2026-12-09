@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- userdata: a failed step no longer ends in `userdata-end` and a reboot; all remaining steps still run, then the script logs `userdata-failed:` with the failed steps and exits 1. Applies to new instances; a changed `userdata.sh` stops and starts an existing instance on the next apply.
 - With `ami_id` set, the image SSM parameter is no longer read.
 - `userdata.sh` is read relative to the module (`path.module`), so `hardened-server/` works when another configuration calls it; `tests/module-test.sh` checks that.
 - The session policy ARNs take the region of the AWS provider; `aws_region` is no longer used (still accepted, so existing tfvars files keep working).

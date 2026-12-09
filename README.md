@@ -17,7 +17,7 @@ Terraform for a hardened single web server on AWS. Used for educational and asse
 - no SSH: no key pair, and the first boot removes the SSH server
 - optional alerts (`alert_email`): an SNS topic, encrypted with its own KMS key that CloudWatch may use, mails when the ALB target is unhealthy or the instance fails an EC2 status check
 
-`hardened-server/userdata.sh` runs once on the first boot: updates all packages, installs nginx, ansible, git, aide and cronie, sets SELinux to enforcing, sets the DEFAULT crypto policy, enables nginx, removes openssh-server, creates the AIDE baseline, installs a daily AIDE check (`/etc/cron.daily/aide-check`, results in `/var/log/aide-check.log`) and reboots. Its output goes to `/var/log/userdata.log`. A changed `userdata.sh` makes the next apply stop and start the instance (AWS provider default), but the script does not run again there; it runs only on new instances.
+`hardened-server/userdata.sh` runs once on the first boot: updates all packages, installs nginx, ansible, git, aide and cronie, sets SELinux to enforcing, sets the DEFAULT crypto policy, enables nginx, removes openssh-server, creates the AIDE baseline, installs a daily AIDE check (`/etc/cron.daily/aide-check`, results in `/var/log/aide-check.log`) and reboots. Its output goes to `/var/log/userdata.log`. When a step fails, the remaining steps still run, then the script logs `userdata-failed:` with the failed steps and exits 1 instead of rebooting, so cloud-init reports the failure. A changed `userdata.sh` makes the next apply stop and start the instance (AWS provider default), but the script does not run again there; it runs only on new instances.
 
 `backend.tf` (repository root) configures the S3 state backend with encryption; the bucket and lock table come from `backend.hcl`.
 
@@ -74,7 +74,7 @@ The root module does not call `hardened-server/` yet; until it does, `terraform 
 - `terraform fmt -check`, `init -backend=false` and `validate` in the root and in `hardened-server/`
 - `tests/tf-test.sh`: `terraform test` with a mocked AWS provider (`hardened-server/tftests/*.tftest.hcl`), then `tests/tf_checks.py` checks the plans and states (needs Terraform >= 1.11 or docker)
 - `tests/versions-test.sh`: Terraform 1.6 must refuse the module and Terraform 1.7 must init and validate it (needs docker)
-- `tests/userdata-test.sh`: runs `userdata.sh` in a throwaway container with stubbed package and service commands (needs docker)
+- `tests/userdata-test.sh`: runs `userdata.sh` in a throwaway container with stubbed package and service commands, once as it should run and once with a failing package update (needs docker)
 - `tests/module-test.sh`: another configuration can call `hardened-server/` as a module (init and validate)
 - `tests/harness-test.sh`: the test scripts fail on trees that break what they guard
 - `tests/docs-test.sh`: the Inputs and Outputs tables and `terraform.tfvars.example` match the module
