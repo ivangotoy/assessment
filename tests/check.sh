@@ -22,6 +22,8 @@ trap 'rm -rf "$W"' EXIT
 cp -R "$R"/. "$W"/
 rm -rf "$W/.git"
 find "$W" -name .terraform -type d -prune -exec rm -rf {} +
+# Never read the real tfvars or backend config: the checks use defaults and test values only.
+find "$W" \( -name '*.tfvars' -o -name '*.tfvars.json' -o -name backend.hcl \) -delete
 
 # tf <dir relative to the repo> <args...>
 tf() {

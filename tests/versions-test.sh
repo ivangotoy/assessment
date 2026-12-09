@@ -20,6 +20,7 @@ fresh() {
   rm -rf "$W/hardened-server"
   cp -R "$R/hardened-server" "$W/"
   rm -rf "$W/hardened-server/.terraform"
+  find "$W" \( -name '*.tfvars' -o -name '*.tfvars.json' -o -name backend.hcl \) -delete
 }
 fail=0
 fresh

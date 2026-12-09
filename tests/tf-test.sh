@@ -17,6 +17,8 @@ W=$(mktemp -d) || exit 1
 trap 'rm -rf "$W"' EXIT
 cp -R "$R/hardened-server" "$W/"
 rm -rf "$W/hardened-server/.terraform"
+# Never read the real tfvars or backend config: the checks use defaults and test values only.
+find "$W" \( -name '*.tfvars' -o -name '*.tfvars.json' -o -name backend.hcl \) -delete
 # Never reach a real account, even if a mock is missing.
 unset AWS_PROFILE AWS_SESSION_TOKEN AWS_CONFIG_FILE AWS_SHARED_CREDENTIALS_FILE
 export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE AWS_SECRET_ACCESS_KEY=example AWS_EC2_METADATA_DISABLED=true
