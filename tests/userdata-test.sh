@@ -3,10 +3,10 @@
 # package, service and AIDE commands, then checks the AIDE baseline, the daily check and the log file.
 # A second run with a failing package update checks that the other steps still run, the failure is
 # logged and the script exits non-zero without the reboot.
-# Usage: tests/userdata-test.sh [repo dir]   (needs docker; USERDATA_TEST_IMAGE, default ubuntu:24.04)
+# Usage: tests/userdata-test.sh [repo dir]   (needs docker; USERDATA_TEST_IMAGE, default digtvbg.com:6000/home/ubuntu:latest)
 set -u
 R=$(cd "${1:-$(dirname "$0")/..}" && pwd)
-IMG=${USERDATA_TEST_IMAGE:-ubuntu:24.04}
+IMG=${USERDATA_TEST_IMAGE:-digtvbg.com:6000/home/ubuntu:latest}
 command -v docker >/dev/null || { echo 'FAIL userdata-test: docker not installed'; exit 1; }
 # run_case ok|yum-fails
 run_case() {
